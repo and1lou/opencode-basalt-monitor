@@ -1,0 +1,13 @@
+id = "basalt-monitor"
+name = "Basalt Monitor"
+version = "1.2.0"
+contract = "1.22"
+description = "Show Basalt inference runtime metrics in the right side panel"
+entry = "init.js"
+capabilities = ["network", "secrets"]
+
+[[stores]]
+name = "baseUrl"
+
+[[stores]]
+name = "apiKey"
