@@ -13,13 +13,13 @@
     "monitor",
     "gui"
   ],
-  "homepage": "https://github.com/andloo/opencode-basalt-monitor#readme",
+  "homepage": "https://github.com/and1lou/opencode-basalt-monitor#readme",
   "bugs": {
-    "url": "https://github.com/andloo/opencode-basalt-monitor/issues"
+    "url": "https://github.com/and1lou/opencode-basalt-monitor/issues"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/andloo/opencode-basalt-monitor.git"
+    "url": "git+https://github.com/and1lou/opencode-basalt-monitor.git"
   },
   "type": "module",
   "exports": {
