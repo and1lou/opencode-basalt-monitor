@@ -1,6 +1,6 @@
 {
   "name": "opencode-basalt-monitor",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "description": "Basalt LLM runtime monitor panel for OpenCode Desktop: model state, decode/prefill tok/s, VRAM, requests",
   "license": "MIT",
   "author": "and1lou",
