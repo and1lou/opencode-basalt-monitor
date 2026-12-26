@@ -1,5 +1,7 @@
 # opencode-basalt-monitor
 
+简体中文 | [English](./README.en.md)
+
 OpenCode Desktop 右侧边栏插件：实时显示本机 Basalt 大模型推理服务的运行状态。
 
 Basalt 服务默认地址 `http://127.0.0.1:8686`，插件每 2 秒请求一次 `GET /metrics`。
