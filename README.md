@@ -1,6 +1,6 @@
 # opencode-basalt-monitor
 
-简体中文 | [English](./README.en.md)
+简体中文 | [English](https://github.com/and1lou/opencode-basalt-monitor/blob/main/README.en.md)
 
 OpenCode Desktop 右侧边栏插件：实时显示本机 Basalt 大模型推理服务的运行状态。
 

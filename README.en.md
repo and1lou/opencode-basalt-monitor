@@ -1,6 +1,6 @@
 # opencode-basalt-monitor
 
-[简体中文](./README.md) | English
+[简体中文](https://github.com/and1lou/opencode-basalt-monitor/blob/main/README.md) | English
 
 An OpenCode Desktop right-sidebar plugin that shows the live status of the local Basalt LLM inference service.
 
