@@ -1,0 +1,22 @@
+<svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Basalt monitor">
+  <defs>
+    <linearGradient id="bmon-left" x1="7.5" y1="12" x2="14" y2="29" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#70D3FF"/>
+      <stop offset="1" stop-color="#2B78CF"/>
+    </linearGradient>
+    <linearGradient id="bmon-mid" x1="14.75" y1="6" x2="21.3" y2="29" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#72E3C3"/>
+      <stop offset="1" stop-color="#178A89"/>
+    </linearGradient>
+    <linearGradient id="bmon-right" x1="21.75" y1="14" x2="28.25" y2="29" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#8EA8FF"/>
+      <stop offset="1" stop-color="#4A55D6"/>
+    </linearGradient>
+  </defs>
+  <path d="M7.5 14.2L10.75 12 14 14.2v12.3L10.75 29 7.5 26.5V14.2Z" fill="url(#bmon-left)"/>
+  <path d="M14.75 8.2L18 6l3.25 2.2v18.3L18 29l-3.25-2.5V8.2Z" fill="url(#bmon-mid)"/>
+  <path d="M21.75 16.2L25 14l3.25 2.2v10.3L25 29l-3.25-2.5V16.2Z" fill="url(#bmon-right)"/>
+  <path d="M9.25 16.5l1.5-1 1.5 1v8.2" stroke="#FFFFFF" stroke-opacity="0.34" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M16.5 10.5l1.5-1 1.5 1v12.2" stroke="#FFFFFF" stroke-opacity="0.34" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M23.5 18.5l1.5-1 1.5 1v5.2" stroke="#FFFFFF" stroke-opacity="0.34" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

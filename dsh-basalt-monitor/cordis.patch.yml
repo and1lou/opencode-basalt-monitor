@@ -1,0 +1,3 @@
+- insert:
+    - id: basalt-monitor
+      name: dsh-basalt-monitor
