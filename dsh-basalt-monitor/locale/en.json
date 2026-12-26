@@ -1,6 +1,0 @@
-{
-  "meta": {
-    "title": "Basalt monitor",
-    "description": "Shows live Basalt LLM serving metrics in the right sidebar: model state, decode and prefill speed, context use, GPU and VRAM, request totals, and recent requests. The panel opens on first use; reopen it from the right sidebar's add-tab guide. Set the Basalt address and API key in the panel's gear view; the API key is stored in DSH credentials. When Basalt cannot be reached, the panel shows “Basalt offline” and stops automatic retries until you press Reconnect or change settings."
-  }
-}
