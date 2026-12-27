@@ -1,6 +1,6 @@
 id = "basalt-monitor"
 name = "Basalt Monitor"
-version = "1.2.2"
+version = "1.2.3"
 contract = "1.22"
 description = "Show Basalt inference runtime metrics in the right side panel"
 entry = "init.js"

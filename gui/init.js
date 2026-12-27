@@ -613,6 +613,10 @@ module.exports = plugin.defineWindow((ctx) => {
     description: "Basalt 推理运行监控",
     width: 360,
     mobile: { title: "Basalt", order: 40, kind: "drawer" },
+    // Re-check when the tab is opened or focused: offline stops the poll loop.
+    onFocus: () => {
+      void refreshOnce();
+    },
     render: (view) =>
       view.Memo("basalt-monitor", `${changed.Version()}`, () =>
         renderPanel({
