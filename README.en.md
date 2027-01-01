@@ -15,6 +15,7 @@ The Basalt service defaults to `http://127.0.0.1:8686`; the plugin requests `GET
 - Details of the latest request and a list of recent requests
 - When the service is unreachable, shows "Basalt offline" and stops retrying automatically; click "Refresh" in the top-right corner of the panel or change a setting to reconnect
 - Settings page **Settings › Basalt**: configure the service address (IP:port or full URL) and API key; the API key is stored in the system credential manager
+- Chinese/English UI follows the OpenCode Desktop display language
 
 ## Installation
 
@@ -53,6 +54,7 @@ Load from a local directory (`opencode.json(c)`):
 
 - `gui/plugin.toml`: GUI manifest (`contract = "1.22"`, `capabilities = ["network", "secrets"]`)
 - `gui/init.js`: CommonJS window entry (`plugin.defineWindow`)
+- `gui/locales/`: Chinese/English catalogs (`en.json`, `zh.json`)
 
 ## License
 

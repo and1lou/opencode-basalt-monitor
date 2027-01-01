@@ -15,6 +15,7 @@ Basalt 服务默认地址 `http://127.0.0.1:8686`，插件每 2 秒请求一次 
 - 最近一次请求明细与最近请求列表
 - 服务连不上时显示「Basalt 离线」并停止自动重试；点面板右上角「刷新」或在设置里改动后重连
 - 设置页 **Settings › Basalt**：配置服务地址（IP:端口 或完整 URL）与 API Key；API Key 保存在系统凭据管理器
+- 界面中英文跟随 OpenCode Desktop 的显示语言
 
 ## 安装
 
@@ -53,6 +54,7 @@ opencode plugin add opencode-basalt-monitor
 
 - `gui/plugin.toml`：GUI 清单（`contract = "1.22"`，`capabilities = ["network", "secrets"]`）
 - `gui/init.js`：CommonJS 窗口半入口（`plugin.defineWindow`）
+- `gui/locales/`：中英文文案（`en.json`、`zh.json`）
 
 ## License
 

@@ -7,14 +7,17 @@ const REFRESH_SECONDS = 2;
 const MAX_REQUESTS = 8;
 const CHART_POINTS = 30;
 
+// I18n.T is bound in defineWindow; until then keys pass through unchanged.
+let t = (key) => key;
+
 const STATE = {
-  idle: { label: "空闲", variant: "neutral" },
-  reading: { label: "预填充", variant: "accent" },
-  generating: { label: "生成中", variant: "accent" },
-  loading: { label: "加载中", variant: "warning" },
-  asleep: { label: "休眠", variant: "subtle" },
-  error: { label: "错误", variant: "danger" },
-  offline: { label: "离线", variant: "neutral" },
+  idle: { label: "state.idle", variant: "neutral" },
+  reading: { label: "state.reading", variant: "accent" },
+  generating: { label: "state.generating", variant: "accent" },
+  loading: { label: "state.loading", variant: "warning" },
+  asleep: { label: "state.asleep", variant: "subtle" },
+  error: { label: "state.error", variant: "danger" },
+  offline: { label: "state.offline", variant: "neutral" },
 };
 
 const num = (v) => typeof v === "number" && Number.isFinite(v);
@@ -37,9 +40,9 @@ const short = (n) => {
 };
 const duration = (seconds) => {
   if (!num(seconds) || seconds < 0) return "—";
-  if (seconds < 60) return `${Math.round(seconds)} 秒`;
-  if (seconds < 3600) return `${Math.floor(seconds / 60)} 分`;
-  return `${Math.floor(seconds / 3600)} 时 ${Math.floor((seconds % 3600) / 60)} 分`;
+  if (seconds < 60) return t("duration.seconds", { count: Math.round(seconds) });
+  if (seconds < 3600) return t("duration.minutes", { count: Math.floor(seconds / 60) });
+  return t("duration.hours", { hours: Math.floor(seconds / 3600), minutes: Math.floor((seconds % 3600) / 60) });
 };
 const tail = (a, n) => (Array.isArray(a) ? a.slice(-n) : []);
 const toneFor = (p) => (p >= 92 ? "danger" : p >= 80 ? "warning" : "accent");
@@ -130,15 +133,15 @@ function header(snap, state) {
     eng.quant || "",
     eng.kv ? `KV ${eng.kv}` : "",
   ].filter(Boolean).join(" · ");
-  const uptime = !state.offline && snap && num(snap.started) ? `运行 ${duration(Date.now() / 1000 - snap.started)}` : "";
+  const uptime = !state.offline && snap && num(snap.started) ? t("header.uptime", { duration: duration(Date.now() / 1000 - snap.started) }) : "";
   const updated = state.offline
-    ? state.lastOk ? `上次更新于 ${clock(state.lastOk / 1000)}` : "尚未连接成功"
-    : state.lastOk ? `更新于 ${clock(state.lastOk / 1000)}` : "等待首次数据";
+    ? state.lastOk ? t("header.lastUpdatedAt", { time: clock(state.lastOk / 1000) }) : t("header.neverConnected")
+    : state.lastOk ? t("header.updatedAt", { time: clock(state.lastOk / 1000) }) : t("header.waiting");
   return ui.row({ w: "full", align: "center", justify: "between", gap: 8 }, [
     ui.col({ gap: 3, grow: 1, shrink: true }, [
       ui.row({ align: "center", gap: 6 }, [
         ui.text(model, { size: 14, weight: "semibold", truncate: true }),
-        ui.badge({ text: liveState.label, variant: liveState.variant }),
+        ui.badge({ text: t(liveState.label), variant: liveState.variant }),
       ]),
       ui.text(meta || "Basalt", { size: 11, color: "text-weak", truncate: true }),
       ui.text([updated, uptime].filter(Boolean).join(" · "), { size: 11, color: "text-weaker", truncate: true }),
@@ -146,14 +149,14 @@ function header(snap, state) {
     ui.row({ gap: 4, align: "center" }, [
       ui.iconButton({
         icon: "sliders",
-        label: "Basalt 设置",
-        help: "Basalt 设置",
+        label: t("header.settings"),
+        help: t("header.settings"),
         variant: "ghost",
         size: "small",
         onPress: () => state.onSettings(),
       }),
       ui.button({
-        text: "刷新",
+        text: t("header.refresh"),
         icon: "refresh",
         size: "small",
         variant: "ghost",
@@ -185,33 +188,37 @@ function liveCard(snap) {
   const total = slots.total ?? 0;
   const queued = live.queued ?? slots.queue_depth ?? 0;
 
-  return card("实时", [
+  return card(t("live.title"), [
     ui.row({ w: "full", gap: 8 }, [
       rateCard(
-        "解码速度",
+        t("live.decode"),
         decode,
-        generating ? "正在生成（最近 2 秒）" : last ? `上次请求 ${clock(last.time)}` : "暂无请求",
+        generating
+          ? t("live.decode.generating")
+          : last
+            ? t("live.decode.last", { time: clock(last.time) })
+            : t("live.decode.none"),
         hist.tok_s,
         "accent",
       ),
       rateCard(
-        "预填充速度",
+        t("live.prefill"),
         prefill,
-        reading ? "正在预填充" : "最近一次真实读取",
+        reading ? t("live.prefill.reading") : t("live.prefill.last"),
         hist.prefill_tok_s_mean,
         "status-info",
       ),
     ]),
     barRow(
-      "上下文占用",
+      t("live.context"),
       `${int(ctxUsed)} / ${int(ctxCap)}`,
       ctxUsed,
       ctxCap,
       toneFor(ctxPct),
     ),
     detailGrid([
-      ["活跃槽位", `${active} / ${total}`],
-      ["排队", String(queued)],
+      [t("live.activeSlots"), `${active} / ${total}`],
+      [t("live.queued"), String(queued)],
     ]),
   ]);
 }
@@ -237,30 +244,30 @@ function hardwareCard(snap) {
       ui.text(gpuName, { size: 13, weight: "semibold", truncate: true }),
       ui.text(num(gpu.temp) ? `${gpu.temp}°C` : "—", { size: 12, color: "text-weak", tabular: true }),
     ]),
-    barRow("GPU 利用率", `${int(util)}%`, util, 100, toneFor(util)),
-    barRow("显存", `${gib(vramUsed)} / ${gib(vramTotal)} GiB`, vramUsed, vramTotal, toneFor(vramPct * 100)),
-    barRow("内存", `${gib(ramUsed)} / ${gib(ramTotal)} GiB`, ramUsed, ramTotal, toneFor(ramPct * 100)),
+    barRow(t("hardware.gpuUtil"), `${int(util)}%`, util, 100, toneFor(util)),
+    barRow(t("hardware.vram"), `${gib(vramUsed)} / ${gib(vramTotal)} GiB`, vramUsed, vramTotal, toneFor(vramPct * 100)),
+    barRow(t("hardware.ram"), `${gib(ramUsed)} / ${gib(ramTotal)} GiB`, ramUsed, ramTotal, toneFor(ramPct * 100)),
   ];
   if (parts && (num(parts.experts) || num(parts.kv) || num(parts.other))) {
     children.push(
       ui.text(
-        `显存组成：专家 ${gib(parts.experts)} · KV ${gib(parts.kv)} · 其他 ${gib(parts.other)} GiB`,
+        t("hardware.vramParts", { experts: gib(parts.experts), kv: gib(parts.kv), other: gib(parts.other) }),
         { size: 11, color: "text-weaker", wrap: true },
       ),
     );
   }
   children.push(
     detailGrid([
-      ["功耗", num(gpu.power) && num(gpu.power_limit) ? `${Math.round(gpu.power)} / ${Math.round(gpu.power_limit)} W` : "—"],
-      ["温度", num(gpu.temp) ? `${gpu.temp} °C` : "—"],
-      ["专家常驻", num(eng.expert_slots) && num(eng.expert_total) ? `${int(eng.expert_slots)} / ${int(eng.expert_total)}` : "—"],
-      ["空闲显存", num(eng.vram_free_mib) ? `${int(eng.vram_free_mib)} MiB` : "—"],
-      ["PCIe", num(gpu.pcie_gen) && num(gpu.pcie_width) ? `Gen${gpu.pcie_gen} x${gpu.pcie_width}` : "—"],
-      ["CPU", num(hw.cpu) ? `${hw.cpu.toFixed(1)}%` : "—"],
+      [t("hardware.power"), num(gpu.power) && num(gpu.power_limit) ? `${Math.round(gpu.power)} / ${Math.round(gpu.power_limit)} W` : "—"],
+      [t("hardware.temp"), num(gpu.temp) ? `${gpu.temp} °C` : "—"],
+      [t("hardware.experts"), num(eng.expert_slots) && num(eng.expert_total) ? `${int(eng.expert_slots)} / ${int(eng.expert_total)}` : "—"],
+      [t("hardware.vramFree"), num(eng.vram_free_mib) ? `${int(eng.vram_free_mib)} MiB` : "—"],
+      [t("hardware.pcie"), num(gpu.pcie_gen) && num(gpu.pcie_width) ? `Gen${gpu.pcie_gen} x${gpu.pcie_width}` : "—"],
+      [t("hardware.cpu"), num(hw.cpu) ? `${hw.cpu.toFixed(1)}%` : "—"],
     ]),
   );
 
-  return card("硬件", children);
+  return card(t("hardware.title"), children);
 }
 
 function totalsCard(snap) {
@@ -269,14 +276,14 @@ function totalsCard(snap) {
   const hit = num(total.prompt) && total.prompt > 0 && num(total.reused) ? total.reused / total.prompt : null;
   const bestDecode = best.decode && num(best.decode.tok_s) ? `${rate(best.decode.tok_s)} tok/s` : "—";
   const bestPrefill = best.prefill && num(best.prefill.tok_s) ? `${rate(best.prefill.tok_s)} tok/s` : "—";
-  return card("累计统计", [
+  return card(t("totals.title"), [
     ui.row({ w: "full", cols: 3, gap: 8 }, [
-      miniStat("请求数", int(total.requests)),
-      miniStat("输出 tokens", short(total.written)),
-      miniStat("缓存复用", pct(hit, 1)),
+      miniStat(t("totals.requests"), int(total.requests)),
+      miniStat(t("totals.output"), short(total.written)),
+      miniStat(t("totals.cacheReuse"), pct(hit, 1)),
     ]),
-    ui.text(`输入 ${short(total.prompt)} · 复用 ${short(total.reused)}`, { size: 11, color: "text-weaker", wrap: true }),
-    ui.text(`最佳解码 ${bestDecode} · 最佳预填充 ${bestPrefill}`, { size: 11, color: "text-weaker", wrap: true }),
+    ui.text(t("totals.inputLine", { prompt: short(total.prompt), reused: short(total.reused) }), { size: 11, color: "text-weaker", wrap: true }),
+    ui.text(t("totals.best", { decode: bestDecode, prefill: bestPrefill }), { size: 11, color: "text-weaker", wrap: true }),
   ]);
 }
 
@@ -285,17 +292,23 @@ function lastRequestCard(snap) {
   const r = reqs[0];
   if (!r) return null;
   const hit = num(r.prompt_tokens) && r.prompt_tokens > 0 && num(r.reused) ? r.reused / r.prompt_tokens : null;
-  return card("上次请求", [
+  return card(t("last.title"), [
     detailGrid([
-      ["首字延迟", num(r.ttft_s) ? `${r.ttft_s.toFixed(2)} s` : "—"],
-      ["总耗时", num(r.duration_s) ? `${r.duration_s.toFixed(1)} s` : "—"],
-      ["输入 tokens", int(r.prompt_tokens)],
-      ["缓存复用", pct(hit, 1)],
-      ["输出 tokens", int(r.output_tokens)],
-      ["解码速度", num(r.decode_tok_s) ? `${rate(r.decode_tok_s)} tok/s` : "—"],
+      [t("last.ttft"), num(r.ttft_s) ? `${r.ttft_s.toFixed(2)} s` : "—"],
+      [t("last.duration"), num(r.duration_s) ? `${r.duration_s.toFixed(1)} s` : "—"],
+      [t("last.inputTokens"), int(r.prompt_tokens)],
+      [t("last.cacheReuse"), pct(hit, 1)],
+      [t("last.outputTokens"), int(r.output_tokens)],
+      [t("last.decode"), num(r.decode_tok_s) ? `${rate(r.decode_tok_s)} tok/s` : "—"],
     ]),
     ui.text(
-      `${clock(r.time)} · ${r.finish || "完成"} · 槽位 ${r.slot ?? 0} · 专家命中 ${pct(r.hit_rate, 1)} · SSD ${pct(r.ssd_share, 1)}`,
+      t("last.meta", {
+        time: clock(r.time),
+        finish: r.finish || t("last.completed"),
+        slot: r.slot ?? 0,
+        hit: pct(r.hit_rate, 1),
+        ssd: pct(r.ssd_share, 1),
+      }),
       { size: 11, color: "text-weaker", wrap: true },
     ),
   ]);
@@ -311,12 +324,12 @@ function requestsCard(snap) {
     output: int(r.output_tokens),
     speed: num(r.decode_tok_s) ? rate(r.decode_tok_s) : "—",
   }));
-  return card("最近请求", [
+  return card(t("requests.title"), [
     ui.table({
       columns: [
-        { key: "time", title: "时间", width: 70, mono: true },
-        { key: "prompt", title: "输入", align: "end", mono: true },
-        { key: "output", title: "输出", align: "end", mono: true },
+        { key: "time", title: t("requests.time"), width: 70, mono: true },
+        { key: "prompt", title: t("requests.input"), align: "end", mono: true },
+        { key: "output", title: t("requests.output"), align: "end", mono: true },
         { key: "speed", title: "tok/s", align: "end", mono: true },
       ],
       rows,
@@ -335,7 +348,7 @@ function renderPanel(state) {
     return ui.col({ w: "full", h: "full", gap: 10, pad: 12, fill: "bg-base", scrollY: true }, [
       header(snap, state),
       ui.col({ w: "full", gap: 10, pad: 24, align: "center" }, [
-        ui.text("Basalt 离线", { size: 13, color: "text-weak" }),
+        ui.text(t("panel.offline"), { size: 13, color: "text-weak" }),
       ]),
     ]);
   }
@@ -347,7 +360,7 @@ function renderPanel(state) {
       ui.col(
         { w: "full", gap: 2, pad: 10, radius: 8, fill: "status-danger-bg" },
         [
-          ui.text(snap ? "刷新失败，显示上次数据" : "获取 Basalt 数据失败", {
+          ui.text(snap ? t("panel.refreshFailed") : t("panel.fetchFailed"), {
             size: 12,
             weight: "semibold",
             color: "status-danger",
@@ -363,7 +376,7 @@ function renderPanel(state) {
       children.push(
         ui.col({ w: "full", gap: 10, pad: 24, align: "center" }, [
           ui.loader({ size: 20 }),
-          ui.text("正在连接 Basalt…", { color: "text-weak" }),
+          ui.text(t("panel.connecting"), { color: "text-weak" }),
         ]),
       );
     }
@@ -388,10 +401,10 @@ function normalizeBaseUrl(input) {
   if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(text)) text = `http://${text}`;
   const scheme = /^([a-z][a-z0-9+.-]*):\/\//i.exec(text);
   if (!scheme || !/^https?$/i.test(scheme[1])) {
-    throw new Error("Basalt 地址必须以 http:// 或 https:// 开头");
+    throw new Error(t("error.urlScheme"));
   }
   if (!/^https?:\/\/[^\s/?#]+(\/\S*)?$/i.test(text)) {
-    throw new Error(`Basalt 地址格式无效：${text}`);
+    throw new Error(t("error.urlFormat", { url: text }));
   }
   return text.replace(/\/+$/, "");
 }
@@ -400,6 +413,8 @@ module.exports = plugin.defineWindow((ctx) => {
   const Http = ctx.GetService("Http");
   const Layout = ctx.GetService("Layout");
   const Store = ctx.GetService("Store");
+  const I18n = ctx.GetService("I18n");
+  t = (key, args) => I18n.T(key, args);
   let Secrets = null;
   try {
     Secrets = ctx.GetService("Secrets");
@@ -447,7 +462,7 @@ module.exports = plugin.defineWindow((ctx) => {
       if (useSecrets) {
         if (value) {
           const ok = await Secrets.SetAsync("apiKey", value);
-          if (!ok) throw new Error("系统凭据管理器写入失败或不可用");
+          if (!ok) throw new Error(t("error.secretSave"));
         } else {
           await Secrets.DeleteAsync("apiKey");
         }
@@ -504,12 +519,16 @@ module.exports = plugin.defineWindow((ctx) => {
       if (!res.ok) {
         const detail = (res.json && res.json.error && res.json.error.message) || res.error || res.text || "";
         if (res.status === 401) {
-          throw new Error("API Key 无效或未填写（401），请在「设置 › Basalt」中填写 API Key");
+          throw new Error(t("error.unauthorized"));
         }
-        throw new Error(`HTTP ${res.status}${detail ? `：${String(detail).slice(0, 160)}` : ""}`);
+        throw new Error(
+          detail
+            ? t("error.httpDetail", { status: res.status, detail: String(detail).slice(0, 160) })
+            : t("error.http", { status: res.status }),
+        );
       }
       const data = res.json !== undefined ? res.json : res.text ? JSON.parse(res.text) : null;
-      if (!data || typeof data !== "object") throw new Error("响应不是有效的 JSON");
+      if (!data || typeof data !== "object") throw new Error(t("error.invalidJson"));
       snap = data;
       error = "";
       lastOk = Date.now();
@@ -546,24 +565,24 @@ module.exports = plugin.defineWindow((ctx) => {
   };
 
   const keyDescription = () => {
-    const where = useSecrets ? "保存在系统凭据管理器，重启后无需重填" : "系统凭据存储不可用，保存在插件本地存储";
-    return keyError ? `${where}（${keyError}）` : where;
+    const where = useSecrets ? t("settings.apiKey.storedInKeychain") : t("settings.apiKey.storedLocally");
+    return keyError ? t("settings.apiKey.withError", { where, error: keyError }) : where;
   };
 
   function renderSettings() {
     const problem = urlProblem();
     return ui.col({ gap: 16, w: "full" }, [
-      ui.settingsList({ title: "连接" }, [
+      ui.settingsList({ title: t("settings.section.connection") }, [
         ui.settingsRow(
           {
             id: "basalt-url",
-            title: "服务地址",
-            description: problem || "Basalt 的 IP 和端口，例如 127.0.0.1:8686",
+            title: t("settings.url.title"),
+            description: problem || t("settings.url.description"),
           },
           ui.field({
             key: "basalt-url-field",
             editor: urlEditor,
-            label: "Basalt 服务地址",
+            label: t("settings.url.label"),
             placeholder: DEFAULT_BASE_URL,
             mono: true,
             w: 360,
@@ -573,14 +592,14 @@ module.exports = plugin.defineWindow((ctx) => {
         ui.settingsRow(
           {
             id: "basalt-api-key",
-            title: "API Key",
+            title: t("settings.apiKey.title"),
             description: keyDescription(),
           },
           ui.field({
             key: "basalt-api-key-field",
             editor: keyEditor,
-            label: "Basalt API Key",
-            placeholder: "输入 API Key，回车或失焦后保存",
+            label: t("settings.apiKey.fieldLabel"),
+            placeholder: t("settings.apiKey.placeholder"),
             secure: true,
             mono: true,
             w: 360,
@@ -590,56 +609,74 @@ module.exports = plugin.defineWindow((ctx) => {
     ]);
   }
 
-  ctx.AddSettingsPage({
-    id: SETTINGS_PAGE_ID,
-    icon: "sliders",
-    title: "Basalt",
-    description: "配置 Basalt 监控面板连接的服务地址与 API Key",
-    entries: [
-      { id: "basalt-url", title: "Basalt 服务地址", keywords: "basalt url host ip port 端口 地址" },
-      { id: "basalt-api-key", title: "Basalt API Key", keywords: "basalt api key token 密钥" },
-    ],
-    render: (view) =>
-      view.Memo(
-        "basalt-settings",
-        [changed.Version(), urlEditor.Version(), keyEditor.Version()].join(":"),
-        renderSettings,
-      ),
-  });
+  const handles = [];
+  function register() {
+    for (const h of handles) h.Withdraw();
+    handles.length = 0;
 
-  ctx.AddPanel({
-    id: "monitor",
-    title: "Basalt",
-    description: "Basalt 推理运行监控",
-    width: 360,
-    mobile: { title: "Basalt", order: 40, kind: "drawer" },
-    // Re-check when the tab is opened or focused: offline stops the poll loop.
-    onFocus: () => {
-      void refreshOnce();
-    },
-    render: (view) =>
-      view.Memo("basalt-monitor", `${changed.Version()}`, () =>
-        renderPanel({
-          snap,
-          error,
-          offline,
-          busy,
-          lastOk,
-          onRefresh: () => {
-            void refreshOnce();
-          },
-          onSettings: () => Layout.OpenSettings(SETTINGS_PAGE_ID),
-        }),
-      ),
-  });
+    handles.push(
+      ctx.AddSettingsPage({
+        id: SETTINGS_PAGE_ID,
+        icon: "sliders",
+        title: "Basalt",
+        description: t("settings.page.description"),
+        entries: [
+          { id: "basalt-url", title: t("settings.entry.url"), keywords: "basalt url host ip port 端口 地址" },
+          { id: "basalt-api-key", title: t("settings.entry.apiKey"), keywords: "basalt api key token 密钥" },
+        ],
+        render: (view) =>
+          view.Memo(
+            "basalt-settings",
+            [changed.Version(), urlEditor.Version(), keyEditor.Version(), I18n.Locale().id].join(":"),
+            renderSettings,
+          ),
+      }),
+    );
 
-  ctx.AddCommand({
-    id: "open",
-    title: "Basalt: 打开监控面板",
-    description: "在右侧边栏查看 Basalt 模型运行状态",
-    keywords: "basalt monitor metrics gpu 模型 监控 量化",
-    group: "Basalt",
-    slash: { name: "basalt" },
-    run: () => Layout.TogglePanel("monitor"),
+    handles.push(
+      ctx.AddPanel({
+        id: "monitor",
+        title: "Basalt",
+        description: t("panel.description"),
+        width: 360,
+        mobile: { title: "Basalt", order: 40, kind: "drawer" },
+        // Re-check when the tab is opened or focused: offline stops the poll loop.
+        onFocus: () => {
+          void refreshOnce();
+        },
+        render: (view) =>
+          view.Memo("basalt-monitor", `${changed.Version()}:${I18n.Locale().id}`, () =>
+            renderPanel({
+              snap,
+              error,
+              offline,
+              busy,
+              lastOk,
+              onRefresh: () => {
+                void refreshOnce();
+              },
+              onSettings: () => Layout.OpenSettings(SETTINGS_PAGE_ID),
+            }),
+          ),
+      }),
+    );
+
+    handles.push(
+      ctx.AddCommand({
+        id: "open",
+        title: t("command.open.title"),
+        description: t("command.open.description"),
+        keywords: "basalt monitor metrics gpu 模型 监控 量化",
+        group: "Basalt",
+        slash: { name: "basalt" },
+        run: () => Layout.TogglePanel("monitor"),
+      }),
+    );
+  }
+
+  register();
+  I18n.Changed.Connect(() => {
+    register();
+    changed.Fire();
   });
 });
